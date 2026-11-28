@@ -139,6 +139,8 @@
     .end { grid-column:1 / -1; text-align:center; padding:28px 0; display:flex; flex-direction:column; gap:14px; align-items:center; }
     .end h4 { font-weight:700; font-size:40px; letter-spacing:.1em; color:var(--strong); }
     .end p { font-family:'JetBrains Mono',monospace; color:var(--y); }
+    .listen { background:none; border:1px solid var(--line2); color:var(--text); cursor:pointer; font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:.12em; padding:4px 10px; transition:.15s; }
+    .listen:hover { border-color:var(--y); color:var(--y); }
     footer { border-top:1px solid var(--line); padding:14px 20px; text-align:center; font-size:11px; color:var(--muted); letter-spacing:.2em; }
     .sub { font-size:11px; letter-spacing:.14em; color:var(--muted); margin-top:2px; }
     .front .top { min-height:16px; }
@@ -204,7 +206,7 @@
         <div class="scene" id="deck-scene">
           <div id="flashcard-inner" onclick="flipCard()">
             <div class="face front">
-              <div class="top mono"><span></span><span id="mastered-tag" class="tag hidden">&#10003; MASTERED</span></div>
+              <div class="top mono"><button class="listen" onclick="event.stopPropagation();speakWord()" title="Listen (S)">&#128266; LISTEN</button><span id="mastered-tag" class="tag hidden">&#10003; MASTERED</span></div>
               <div class="center">
                 <h2 id="card-word">ABSOLUTE</h2>
                 <p id="card-ipa" class="mono"></p>
@@ -229,7 +231,7 @@
           <button id="mastered-btn" onclick="toggleMastered()" class="btn ok">&#10003; MASTERED</button>
           <button onclick="nextCard()" class="btn fill">NEXT &#9658;</button>
         </div>
-        <div class="keys mono" id="deck-keys"><kbd>&larr;</kbd> again +4 &middot; <kbd>&rarr;</kbd> next &middot; <kbd>Space</kbd> flip &middot; <kbd>M</kbd> mastered &middot; <kbd>Esc</kbd> groups</div>
+        <div class="keys mono" id="deck-keys"><kbd>&larr;</kbd> again +4 &middot; <kbd>&rarr;</kbd> next &middot; <kbd>Space</kbd> flip &middot; <kbd>M</kbd> mastered &middot; <kbd>S</kbd> listen &middot; <kbd>Esc</kbd> groups</div>
       </div>
     </section>
 
@@ -262,7 +264,7 @@
     </section>
   </main>
 
-  <footer class="mono">/// 400 WORDS &middot; 20 GROUPS</footer>
+  <footer class="mono"><span>/// 400 WORDS &middot; 20 GROUPS</span><span style="display:block;margin-top:8px">Prepared by Rifat · Revision data stays in this browser · No accounts, no tracking</span></footer>
 
   <script>
     // ---------- DATA ----------
@@ -843,6 +845,14 @@
       }, { passive: true });
     })();
 
+    // ---------- SPEECH ----------
+    function speakWord() {
+      if (!('speechSynthesis' in window) || !deckQueue.length) return;
+      const u = new SpeechSynthesisUtterance(deckQueue[currentCardIndexInGroup].word);
+      u.lang = 'en-US'; u.rate = 0.9;
+      window.speechSynthesis.cancel(); window.speechSynthesis.speak(u);
+    }
+
     // ---------- KEYBOARD ----------
     document.addEventListener('keydown', e => {
       if (document.getElementById('section-flashcards').classList.contains('hidden')) return;
@@ -853,6 +863,7 @@
       else if (k === 'ArrowRight') { e.preventDefault(); nextCard(); }
       else if (k === 'ArrowLeft') { e.preventDefault(); requeueCard(); }
       else if (k === 'm' || k === 'M') toggleMastered();
+      else if (k === 's' || k === 'S') speakWord();
       else if (k === 'Escape') showGroups();
     });
 
