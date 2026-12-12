@@ -2,8 +2,6 @@
 
 A cyberpunk-styled vocabulary hub. One homepage, five neural-linked terminals. Pick a node, jack in, and study.
 
-**Live site:** https://rifat440.github.io/CYBER-VOCAB/
-
 ---
 
 ## Terminals
